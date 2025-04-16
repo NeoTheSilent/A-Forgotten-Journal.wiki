@@ -20,11 +20,11 @@ Notably: Due to how the program is created, any room can be chosen as a starting
 
 Allows us to understand what options we're picking in the Title Screen. We may be able to condense this in the future to make it easier to read and deal with.
 
-## UICLR, TXTCLR, BCKCLR, BRDR
+## CLR[X], BRDR
 
-"What does the program look like?" I wanted to create the potential for the player to change the program's color scheme as necessary. After all, on top of allowing them to make it look nicer, I want to create options in the event that someone with color blindness wants to play the game, but can't read or see certain elements as easily, thus this should help at least give them choices.
+"What does the program look like?" I wanted to create the potential for the player to change the program's color scheme as necessary. After all, on top of allowing them to make it look nicer, I want to create options in the event that someone with color blindness wants to play the game, but can't read or see certain elements as easily, thus this should help at least give them choices. The CLR[X] array represents the Text, UI, and Background colors.
 
-Initially: I had the following code within the program to rewrite the colors as I see fit, but due to constraints I have temporarily taken them out as they're non critical to the program.
+Initially: I had the following code within the program to rewrite the default colors as I see fit, but due to constraints I have temporarily taken them out as they're non critical to the program.
 
 poke(0x5f2e,1)
 pal({1,2,3,128,5,129,130,131,133,11,12,138,139,140,141,0},1)
@@ -63,6 +63,36 @@ pal({1,2,3,128,5,129,130,131,133,11,12,138,139,140,141,0},1)
 
 ## Dialogue Variables
 
-"How do we know what Dialogue to show?" We want to understand where we are in the Dialogue, and which ones to display. Thus, we have the following variables to help with them, though some may be outdated and can be replaced. I am currently in the process of looking over the Dialogue portion of the program, as I feel there's many redundant parts.
+"How do we know what Dialogue to show?" We want to understand where we are in the Dialogue, and which ones to display.
 
-* DSel - "What choice did the player make?" If we don't understand that, then this wouldn't be a visual novel and instead be a glorified book. The player must have an influence on how the story goes, and can make choices that matter. Thus: If the player selects the second option in a room, then we mark that by showing the "DSel", or DialogueSelection, is now 2. We reset it back to one after it has run any appropriate events, to help avoid confusing the program, but this allows us to better know what we should be marking down.
+* DSel - "What does the player want to pick?" Importantly: We must be able to allow the player a choice. In this case, let's say we have option A, option B, and option C. Regardless of which answer is correct, we must allow the player to make that choice before we let them know what happened as a result. Thus, we need an integer to signify which option they picked, which will then let us mark that the player has picked that subroom and provide the correct dialogue as a reward.
+
+* CSel - "Did the player actually select it?" Similarly: A player should have to make a note that they wanted to go forward with their choice. A player can scroll as they like through the menu, but they shouldn't fear picking an option simply for looking at the title first. Thus, we use this boolean to confirm if they've actually selected the option or not. Notably: We can also use this to see if the player is within branch dialogue or main dialogue. Simply: If the player is no longer making a choice, we should display the main dialogue for the room instead, and if they are making a choice, show the branch dialogue.
+
+* Lock - "How do we handle choices during dialogue?" If the player is in the middle of the dialogue, we do __not__ want them to be able to make new choices for the room while within the dialogue. Thus: We will use this boolean to "lock" the ability to scroll through options and make choices until they're finished with dialogue. As this can occur whether the player is whether they're in main dialogue or branch dialogue, we do require a second boolean.
+
+* I.M.V. - "Where exactly in the dialogue are we?" As we give the player dialogue to read, we should know where exactly in said dialogue we are. Otherwise, we may not be able to accurately display the correct part of the dialogue for the given room. Thus, we use I.M.V. for this purpose, or InitialMainValue. The default for this is 1, as we usually want to display the first value in the dialogue first. Thus, as the player finishes reading the first page of dialogue for a given room/choice, we can increment this to move the dialogue along.
+
+* Scrl - "How will the text display?" It'd be unfortunate to just through wall after wall of text at the player. I feel that it'd be much nicer to display each letter one at a time, almost like a typewriter to help set the mood better. Thus, we need a way to actually do that. This variable serves that purpose, it'll increment by one for each character in the given string until we reach the end to reach this purpose.
+
+# Story
+
+This is the meat of our game. Without this, this program may as well not exist. Notably: While this includes a majority of the narrative of this story, it does not contain all of it. This is due to the fact that certain events may change the text for a given room, or add options for the player that shouldn't display at the start. I've chosen to represent the story in a set of nested tables.
+
+## Rooms
+
+"Where is the player?" - In this game, there are twelve total rooms that the player can be in. Of these twelve rooms, Rooms 1 and 3 are not intended to be used, though we still put them in for the map function, as it's more efficient to create empty rooms than it is to specifically make the map appear as I need instead. 
+
+Due to how we go through our rooms, we plan around the fact that a player may revisit certain rooms at any given time. Specifically: The Player is able to move through Rooms 4-6 as they please, and will later have to go through rooms 9-12 back and forth to ultimately unlock Rooms 7 and 8. Thus, despite the fact that there are only ten real rooms, we plan to modify the existing rooms to repurpose them throughout the program.
+
+## Main
+
+Represents the Main Dialogue. Each time a player enters a new room, this is the default dialogue that should play. When entering a "neutral" state where a player hasn't made a choice yet, the last Main Dialogue page will always display, to act as a neutral point for the player to understand there's nothing else to read in the main dialogue.
+
+## Choice
+
+Represents the Choices that the player can make. All we need to give is a small summary of what the main character will attempt to do in regards for a given option, i.e: if they see a door, one option could be "go through door". Even if the door is locked, it doesn't matter as it's what the character *thinks* of the option before going further, and that the following dialogue will correct any misgivings.
+
+## BRNCH
+
+Our Branch Options represent the player choosing an option and the dialogue that comes from their decision. This is the where the player will see the consequences of their actions, good or bad. This area is the one that has the highest likelihood of changing during game progress, due to the event changing a given branch often.
