@@ -75,7 +75,7 @@ pal({1,2,3,128,5,129,130,131,133,11,12,138,139,140,141,0},1)
 
 * Scrl - "How will the text display?" It'd be unfortunate to just through wall after wall of text at the player. I feel that it'd be much nicer to display each letter one at a time, almost like a typewriter to help set the mood better. Thus, we need a way to actually do that. This variable serves that purpose, it'll increment by one for each character in the given string until we reach the end to reach this purpose.
 
-# Story
+# S(tory)
 
 This is the meat of our game. Without this, this program may as well not exist. Notably: While this includes a majority of the narrative of this story, it does not contain all of it. This is due to the fact that certain events may change the text for a given room, or add options for the player that shouldn't display at the start. I've chosen to represent the story in a set of nested tables.
 
@@ -83,16 +83,31 @@ This is the meat of our game. Without this, this program may as well not exist. 
 
 "Where is the player?" - In this game, there are twelve total rooms that the player can be in. Of these twelve rooms, Rooms 1 and 3 are not intended to be used, though we still put them in for the map function, as it's more efficient to create empty rooms than it is to specifically make the map appear as I need instead. 
 
-Due to how we go through our rooms, we plan around the fact that a player may revisit certain rooms at any given time. Specifically: The Player is able to move through Rooms 4-6 as they please, and will later have to go through rooms 9-12 back and forth to ultimately unlock Rooms 7 and 8. Thus, despite the fact that there are only ten real rooms, we plan to modify the existing rooms to repurpose them throughout the program.
+Due to how we go through our rooms, we plan around the fact that a player may revisit certain rooms at any given time. Specifically: The Player is able to move through Rooms 4-6 as they please, and will later have to go through rooms 9-12 back and forth to ultimately unlock Rooms 7 and 8. Thus, despite the fact that there are only ten real rooms, we plan to modify the existing rooms to repurpose them throughout the program. We don't need to use a "room" name for the rooms, as we can simply call them by their number instead to save space.
 
-## Main
+## M(ain)
 
 Represents the Main Dialogue. Each time a player enters a new room, this is the default dialogue that should play. When entering a "neutral" state where a player hasn't made a choice yet, the last Main Dialogue page will always display, to act as a neutral point for the player to understand there's nothing else to read in the main dialogue.
 
-## Choice
+## C(hoice)
 
 Represents the Choices that the player can make. All we need to give is a small summary of what the main character will attempt to do in regards for a given option, i.e: if they see a door, one option could be "go through door". Even if the door is locked, it doesn't matter as it's what the character *thinks* of the option before going further, and that the following dialogue will correct any misgivings.
 
-## BRNCH
+## B(ranch)
 
 Our Branch Options represent the player choosing an option and the dialogue that comes from their decision. This is the where the player will see the consequences of their actions, good or bad. This area is the one that has the highest likelihood of changing during game progress, due to the event changing a given branch often.
+
+# T(itle)
+
+Similar to the Room Table, there's an important use-case for having a table that represents the Title Screen. The Main Dialogue is irrelevant, unfortunately, but we want to keep the variable to ensure the program runs smoothly as it requires one to allow us to make a choice. Our Choices in this case represent being able to start a new game, continue an old one, or change the options. With that said:
+
+## O(ptions)
+
+This allows us to use our colored variables from before in CLR to change the look of the program. That is the sole purpose of Options for now. We don't intend to allow the background of the screen change, due to the difficulty in making it look presentable.
+
+## CDial
+
+CDial, or CurrentDialogue, represents to the program what we're currently looking at. It doesn't represent simply what Room we're in, but instead represents _exactly_ what paragraph of what room of what dialogue we're currently reading. We keep it as an independent variable to avoid needlessly overwriting the main story table, as there may come times that we intend to reread various parts of it. Thus, having this act as a pseudo-pointer gives our program greater freedoms in allowing us to move through the dialogue at will. With how our program works, we can point to any room and any dialogue and simply note that we wish to move there at this time. With our program, we simply initialize it to start the dialogue as the first main dialogue of the room the player is currently in.
+
+
+
