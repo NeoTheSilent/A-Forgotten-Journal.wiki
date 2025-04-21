@@ -109,5 +109,28 @@ This allows us to use our colored variables from before in CLR to change the loo
 
 CDial, or CurrentDialogue, represents to the program what we're currently looking at. It doesn't represent simply what Room we're in, but instead represents _exactly_ what paragraph of what room of what dialogue we're currently reading. We keep it as an independent variable to avoid needlessly overwriting the main story table, as there may come times that we intend to reread various parts of it. Thus, having this act as a pseudo-pointer gives our program greater freedoms in allowing us to move through the dialogue at will. With how our program works, we can point to any room and any dialogue and simply note that we wish to move there at this time. With our program, we simply initialize it to start the dialogue as the first main dialogue of the room the player is currently in.
 
+# _Update()
 
+```
+if scrl<#sdial(cdial) then
+ scrl+=0.5
+ if btnp(5) then
+  scrl=#sdial(cdial)
+ end
+end
 
+if btime>0 then 
+ btime-=1
+elseif btime==0 then
+ if sbs==2 then 
+  sbs=1
+ else 
+  sbs=2 
+ end
+btime=15
+end
+```
+
+We update three variables in _update every frame. The first is scroll, as we want to advance the text that's displayed. Updating the speed here will also allow us to change how fast/slow the dialogue is. 0.5 is preferred, as it gives a nice speed without causing issues in the program later on. In the future, a potential option for text speed may be added if I have an excess in characters after writing everything.
+
+We also want to update our blinking variable, sbs, every 15 frames. As such, we update it here. Due to the fact that all variables use sbs, this means everything is synched up automatically, and we don't need to worry about it getting out of synch.
