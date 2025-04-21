@@ -141,7 +141,7 @@ end
 
 Lastly: Let's assume the player doesn't have a choice they can make. In this instance, all we want to do is allow the player to press "continue" to advance the dialogue after they've read everything in the room.
 
-## Function M(ove)C(ursor)
+## Function - M(ove)C(ursor)
 
 ```
 function mc(s)
