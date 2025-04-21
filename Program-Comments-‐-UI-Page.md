@@ -1,0 +1,189 @@
+# UI Page
+
+The UI Page functions to two sets of functions. Functions in relationship to how the program looks appear here, as well as the functions that act as tools for QoL. Everything here has been streamlined to ensure that adjusting the numbers isn't particularly hard.
+
+## Functions - UI() and RF()
+
+Despite being named UI and this being the UI, it's not the largest part of this program. Instead, this and it's child function RF() are for the general look and nothing else of this program.
+
+```
+rf(0,0,128,2)
+rf(0,0,2,128)
+rf(0,86,128,89)
+rf(95,86,97,128)
+rf(0,124,128,128)
+rf(125,0,128,128)
+
+rect(2,2,125,86,clr[1])
+rect(98,89,125,124,clr[1])
+rect(2,89,95,124,clr[1])
+```
+
+During testing, I had learned that instead of using rectfill(1,2,3,4,clr[x]), it was more efficient in characters to make a child function, rf() that only exists as rectfill, as it saves me roughly 25 characters, yet unfortunately it's not cost efficient to do the same for rect() as I would lose characters. Rectfill is just too long of a variable name.
+
+function rf(v,w,x,y)
+ rectfill(v,w,x,y,clr[3])
+end
+
+## Function - Grid()
+
+Grid represents the minimap that the player can see in the bottom-right corner of the screen. Due to the fact that we wish to hide it before the player starts/continues the game, we don't place it within UI() as that check would cost excessive characters that we would rather not spend.
+
+```
+for r=0,3 do
+ for c=1,3 do
+  p=r*3+c
+  if vroom[p]==1 or p==proom then
+   blink(bmap,1,p==proom,92+8*c,115-8*r)
+  end
+ end
+end
+```
+
+Using R(ow) and C(olumns), we aim to create our map. Only 12 rooms exist, and we'd rather it be 3x4, thus we can simply let our Row number vary from 0 to 3, and likewise Columns from 1 to 3. Thus, with the calculation for P(lacement) being R(ow)*3+C(olumn), we can use it to calculate if we should display the room on the map. The two checks are simple: "Are we in the room" and "Have we ever been in the room". If the answer is "yes" to either, we can use the blink function (explained later) to display it. The blink function automatically will display whether we're in the room as well and will display that sprite without needing additional characters.
+
+```
+if prevu[1]==1 then
+ spr(009,108,107)
+end
+if prevu[2]==1 then
+ spr(009,108,99)
+ spr(010,100,107)
+ spr(010,116,107,1,1,1)
+end
+```
+
+The following is what I have for my previewRoom section of the grid, the ability for players to "see" rooms that they haven't entered yet. Currently, the solution I've found to implement this functionality is to hardcode each one, due to the difficulties in telling the program what it "can" and "can't" see, but I intend to revisit it, as later on there will be more rooms that I'll need to mark as "visible".
+
+## Function - Blink()
+
+A continuation of the question "what do we do if we want animated sprites?"
+
+```
+function blink(b,c1,c2,x,y)
+ if c1 and c2 then
+  spr(b[sbs],x,y)
+ else
+  spr(b[1],x,y)
+ end
+end
+```
+
+This function is rather small and compact, and fulfills exactly what I want. So long as both C(ondition)1 and C(ondition)2 are fulfilled, it'll properly animate the sprite as requested, flipping between the two input sprites every fifteen frames via SBS. As a result of us properly making these require two conditions, it also allows us to perform rather creatively when it comes to animation. In the event that the item we want animated only requires one condition, or even zero, we can simply put in any number (such as 1, which is visible in the previous Grid() function) in the spot of the condition, as then it will simply check if 1 exists, and it certainly does.
+
+## Function - Choices()
+
+This is a game, first and foremost. If the player cannot make a meaningful choice, then it may as well be a book. Thus: We need to ensure that the player is allowed to make a choice and how it handles them pressing various buttons. Of course:
+
+```
+function choices(s)
+ if not lock then
+  if scrl==#sdial(cdial) then
+   mc(r)
+  end
+```
+ . . .
+```
+
+There are times where we don't wish for the player to do anything. In that event, we prevent them from being able to do anything. Otherwise, assuming the player is in an idle state and is allowed to make a decision, then we must first see something. In regards for (s), we can consider that r represents the room that the player is in. Assuming that the player isn't locked, once the screen has displayed all of the text, we give the player the ability to scroll through mc(). 
+
+Of note: Our program will *usually* only want to display three options, but holds the capability for more or less via our exception checkers.
+
+```
+u3=3
+if #r.c>3 then
+ blink(bup,dsel>1,scrl==#sdial(cdial),4,117)
+ blink(bdn,dsel<#r.c,scrl==#sdial(cdial),9,117)
+else
+ u3=#r.c
+end```
+
+Due to the limits of our program, we can only display three options at a time. There is no room for more, as any extra options would have to heavily limit the length of the option name, or cut into the dialogue. Neither option is acceptable. Thus, I want to display to the player that more options than the ones shown exist. These are represented by these "blinks", which represent an up and down arrow respectively. They will blink if the player can scroll up and down respectively, though we haven't exactly discussed how you can scroll just yet.
+
+As we want to display three options, we should let our program know if we have less than three options available. For this reason, we have also put in u(nder)3, and we check to see how many options exist in that case and make that u3's value.
+
+
+```
+if dsel>2 then
+ o3=dsel-3
+else
+ o3=0
+end
+```
+
+It's important to know where we are in our options. First: We check the dialogue selection we're in. If it's 1, 2, or 3, then nothing happens. However, should we be over 3, then o(ver)3 will have it's value equal to what that number is. This allows us to know exactly where we are in our options as we scroll through them, and allows us to dynamically load our choices. 
+
+```
+for i=1,u3 do
+ print(r.c[i+o3],15,82+(i*10),clr[2])
+ blink(bsel,i+o3==dsel,scrl==#sdial(cdial),5,80+(i*10))
+end
+```
+
+Finally: This is where we finally print and display our options. There's a lot to unpack here. First, with i=1 to under3, we should always print three or less options at all times. If there's only two options, then only two will print. Likewise, one if there's only one choice. Next: Thanks to over3, we can dynamically scroll through the options by changing the option each time we scroll down. In this case, let's suppose the player presses "down" twice, while they're hovered over the third option.
+
+```
+ 1  =>  2  =>  3
+ 2  =>  3  =>  4
+[3] => [4] => [5]
+```
+
+In this case, while it appears to the player that they're scrolling down the list, instead as over3 dynamically updates while the player scrolls, we're simply changing what the option is. Similarly: We can ensure that they display as we want via i to ensure that they stay within the bounds of the box no matter what, and that they don't change position. The third selection will always be in the place of the third selection, even if it goes from 3 -> 4 -> 5.
+
+Lastly: We also want to put in an arrow to finally show the player what option they're currently selecting, which similarly will appear for the amount of options we possess. We can also tell if it should blink using the math to know if we're currently selecting it or not.
+
+```
+else
+ print("continue",15,92)
+ blink(bsel,1,scrl==#sdial(cdial),5,90)
+end
+```
+
+Lastly: Let's assume the player doesn't have a choice they can make. In this instance, all we want to do is allow the player to press "continue" to advance the dialogue after they've read everything in the room.
+
+## Function M(ove)C(ursor)
+
+```
+function mc(s)
+ if btnp(3) and dsel<#s.c then
+  dsel+=1
+  sfx(01)
+ elseif btnp(2) and dsel>1 then
+  dsel-=1
+  sfx(01)
+ end
+end
+```
+
+This is a rather simple function, it exists to allow the player to move the cursor to the limits, i.e: the start (1) or the end (the last possible choice in the room. That's all it does, to try and ensure we always move into a valid choice. We don't have to worry about exceptions, such as the player choosing option 4 and moving to a room with 3 options, as dsel will always reset to one in a new room thankfully. Similarly: We play a nice sound effect to show that the player is currently doing something.
+
+## Function - Sound()
+
+```
+function sound(s)
+ if ord(s[scrl])!=(32 or 44 or 46) and ord(s[scrl-1])!=(32 or 44 or 46) and scrl!=#s and scrl%1==0 then
+  sfx(00)
+ end
+end
+```
+
+We want to display sound as the program writes each character. Of course, we don't want all characters to display a sound, otherwise it would release a constant stream of noise that'd be an annoyance more than anything. For this reason, we use ord to check the value of the current character being written, as we have several restrictions on whether we want the sound to display or not.
+
+* If it's " ", "," or ".", we don't play sound.
+* If the previous character were one of those, we won't play any sound.
+* If we're at the end of the string, we won't make any sound since it's over.
+* Finally, we use text scroll's delay to make the sounds happen only when it's just written.
+
+In these conditions, it'll make a happy little sound. Currently, this serves the purpose of allowing it to make sound on and off, and almost sound like an Undertale-esque dialogue from the player. It'll still require some refining.
+
+## Function - Bugs()
+
+```
+function bugs()		
+ if true/false then
+  print("item to test: "..[item to test],5,80,clr[2])
+ end
+end
+```
+
+A function used only to test if certain variables are updating when they're supposed to. While this was useful early in the program's lifespan, we've bugfixed many of the issues that would cause problems. As such, it remains here for now for future bugtesting, but is not needed at the moment.
