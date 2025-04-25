@@ -1,1 +1,15 @@
-Welcome to the A-Forgotten-Journal wiki!
+## Welcome to "A Forgotten Journal"
+
+This is the Wiki for the Visual Novel game that I have been making, **"A Forgotten Journal"**. Due to limits within Pico8, I have been unable to keep my comments within the game itself. However, that is not an excuse for improperly documenting my code, and as such I have decided that the wiki is where I will document my thoughts and clarifications over variables and functions within my program. 
+
+As a blanket statement to better clarify, for those unfamiliar with Pico8, Pico8 is a Lua based program meant for trying to make games in the style of 8 bit systems, including the various limitations within those specific games. As such, my design process and philosophy has revolved around the various limitations over the program itself. Of course, for a game such as this, it may have been better to create it in a different program with greater capabilities so I could properly include true visuals and music, but I felt that it would work best to try and use something more limiting to help encourage creativity in working through solutions.
+
+Notably: There are three major limits in Pico8, a limit of 256 sprites, a limit of 8192 tokens, and finally a limit of 65,535 characters. 
+
+* Sprites is a non factor due to the decisions I had made in the program as even by 1.16, I've only used 10 sprites with little intention to go further. I do have some thoughts over a potential idea, though with other limitations in mind, I need to ensure that the more important aspects of the program can be completed first before I spend my excess resources.
+
+* Tokens have been planned around from the start, and as of 1.16 I feel that they will never be a true issue. At this time, I'm below 1/4th of the token budget, and even with the future of this program in mind, I doubt we'll get close to half. I've been efficient with my tokens, and I've ensured that I've been as efficient as I possibly can. 
+
+* The limitations with coding have been an essential problem with the coding process, due to the initial lack of realization that there was a character limit. Over the various 1.16 smaller updates, a significant amount of time has been dedicated to reducing the bloat on my characters, whether they be in comments, tokens, or otherwise spacing. As of 1.16.3, we're at a more comfortable point that I feel we can continue working on the program and reach the end, though I still intend to keep cutting down on the bulk to try and give as much space as possible. Even if it's a limit that I wasn't initially aware of, it simply makes the challenge of finishing this program that much more rewarding.
+
+As Pico8 is able to give us pages for each section in the code, I have organized my thoughts over the functions in the categories and pages they belong. Please feel free to take a look through them to better understand my thought processes.
