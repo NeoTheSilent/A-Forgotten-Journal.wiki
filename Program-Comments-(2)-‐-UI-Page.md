@@ -43,17 +43,32 @@ end
 Using R(ow) and C(olumns), we aim to create our map. Only 12 rooms exist, and we'd rather it be 3x4, thus we can simply let our Row number vary from 0 to 3, and likewise Columns from 1 to 3. Thus, with the calculation for P(lacement) being R(ow)*3+C(olumn), we can use it to calculate if we should display the room on the map. The two checks are simple: "Are we in the room" and "Have we ever been in the room". If the answer is "yes" to either, we can use the blink function (explained later) to display it. The blink function automatically will display whether we're in the room as well and will display that sprite without needing additional characters.
 
 ```
-if prevu[1]==1 then
- spr(009,108,107)
-end
-if prevu[2]==1 then
- spr(009,108,99)
- spr(010,100,107)
- spr(010,116,107,1,1,1)
+for i=1,#pr do
+ if pr[i][1]==1 then
+  prev(pr[i][2],pr[i][3],pr[i][4])
+ end
 end
 ```
 
-The following is what I have for my previewRoom section of the grid, the ability for players to "see" rooms that they haven't entered yet. Currently, the solution I've found to implement this functionality is to hardcode each one, due to the difficulties in telling the program what it "can" and "can't" see, but I intend to revisit it, as later on there will be more rooms that I'll need to mark as "visible".
+In order to make the rooms previews more streamline, I've revised the preview room system as of 1.16.5. With this, we can now automate this to automatically pull from our previewrooms array and take that information to properly display it. With that however, we should discuss the prev() function.
+
+## Function - Prev()
+
+```
+function prev(x,y,c)
+ if c<2 then
+  spr(010,x+8,y,1,1,1)
+ end
+ if c<3 then
+  spr(010,x-8,y)
+ end
+ if c<4 then
+  spr(009,x,y-8)
+ end
+end
+```
+
+With this: We take the information that's input into UI() and translate the X and Y coordinates to properly display the correct "preview" sprite based on what the arrays tell us. X and Y are rather self explanatory as coordinates, but C represents our "Choice" on what we are allowing to be previewed. If it's 3, for example, then all three neighboring rooms can be previewed. Similarly, if c is 1, then only one room can be previewed. Due to room layouts, we never need to worry about rooms beneath us being previewed, but even if we did we could simply add that on without issue.
 
 ## Function - Blink()
 
