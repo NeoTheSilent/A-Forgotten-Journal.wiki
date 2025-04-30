@@ -12,6 +12,10 @@ These are what I would consider to be essential to the program, and I will try t
 
 Notably: Due to how the program is created, any room can be chosen as a starting room and the player is able to move through them without issue even if they should chronologically reach another room first. In that event, it would simply play the "first room entry" dialogue before giving the player control, thus in the event that the player ends up out of order, they're able to continue and make progress. The main use case for this is to simplify testing certain rooms without needing to go through other rooms first.
 
+## INV(ENTORY)
+
+"Is the player checking their inventory?" A recent addition, as of 1.17, but being able to check your inventory at any neutral state is important, so the player can understand what they do and don't have. This also lets them know if what they picked up is important, and more importantly enables access to save menus for the player.
+
 ## TCheck
 
 "Are we in the Title Screen?" There are two states our program exists in, whether we're in the title or not. As such: It's worth using this as a variable to enable the player to adjust settings before playing, and creating a possible "continue" function. I valued making this a true/false, as Pico8 makes checks for binaries shorter, i.e: if TCHECK or if not TCHECK
@@ -29,6 +33,9 @@ Initially: I had the following code within the program to rewrite the default co
 poke(0x5f2e,1)
 pal({1,2,3,128,5,129,130,131,133,11,12,138,139,140,141,0},1)
 
+## B(ack)P(ack)
+
+"What does the player currently have?" We need a way to track what the player currently owns, and after a certain point rogue variables are no longer efficient. Thus, we use these arrays to document what the player has and allow the program to pull from them. As it stands, we currently have room for the player to have 12 items, excluding the Journal pieces.
 
 ## Room Variables
 
@@ -116,9 +123,14 @@ CDial, or CurrentDialogue, represents to the program what we're currently lookin
 ```
 if scrl<#sdial(cdial) then
  scrl+=0.5
- if btnp(5) then
+ if btnp(5) and delay==0 then
+  delay=10
   scrl=#sdial(cdial)
  end
+elseif scrl==#sdial(cdial) and btnp(5) then
+ inv=not inv
+elseif scrl>#sdial(cdial) then
+ scrl=0
 end
 
 if btime>0 then 
@@ -133,6 +145,8 @@ btime=15
 end
 ```
 
-We update three variables in _update every frame. The first is scroll, as we want to advance the text that's displayed. Updating the speed here will also allow us to change how fast/slow the dialogue is. 0.5 is preferred, as it gives a nice speed without causing issues in the program later on. In the future, a potential option for text speed may be added if I have an excess in characters after writing everything.
+We update three variables in _update every frame. The first is scroll, as we want to advance the text that's displayed. Updating the speed here will also allow us to change how fast/slow the dialogue is. 0.5 is preferred, as it gives a nice speed without causing issues in the program later on. In the future, a potential option for text speed may be added if I have an excess in characters after writing everything. We also run a catch for if the scroll ever exceeds what it should be. In this case, it simply resets the scroll to zero.
+
+We also run our check to see if the player is allowed to check their inventory. So long as we're in a neutral state (i.e: If all text is displayed and the player can continue or make a choice), the player is allowed to look at their inventory by pressing the fifth button, default being X. This will also allow the player to check their save password once we have it implemented.
 
 We also want to update our blinking variable, sbs, every 15 frames. As such, we update it here. Due to the fact that all variables use sbs, this means everything is synched up automatically, and we don't need to worry about it getting out of synch.
