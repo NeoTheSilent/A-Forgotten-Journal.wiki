@@ -21,9 +21,32 @@ rect(2,89,95,124,clr[1])
 
 During testing, I had learned that instead of using rectfill(1,2,3,4,clr[x]), it was more efficient in characters to make a child function, rf() that only exists as rectfill, as it saves me roughly 25 characters, yet unfortunately it's not cost efficient to do the same for rect() as I would lose characters. Rectfill is just too long of a variable name.
 
+```
 function rf(v,w,x,y)
  rectfill(v,w,x,y,clr[3])
 end
+```
+
+The function in question for reference. We only have it as it saves characters, while costing more tokens.
+
+## Function - Pckt()
+
+```
+function pckt()
+ print("inventory",46,6,clr[2])
+ print("journal pages: ",6,78,clr[2])
+ line(6,75,120,75,clr[1])
+ line(6,13,120,13,clr[1])
+ for i=1,#bp do
+  rect(6+flr(i/7)*58,5+i*10-flr(i/7)*60,62+flr(i/7)*58,13+i*10-flr(i/7)*60,clr[1])
+  if bp[i][2]>0 then
+   print(bp[i][1],8+flr(i/7)*60,7+i*10-flr(i/7)*60,clr[2])
+  end
+ end
+end
+```
+
+This function represents our entire inventory, and allows us to display exactly what the player currently has. We use a variety of math checks to ensure that everything displays correctly without us needing to worry about having to hard code in the placements, allowing us to add and remove inventory items at a moment's notice. Of course, due to the fact that items are only picked up *after* an event is complete, inventory will not properly display the moment an item is picked up, and only will do so after the event has triggered. This is intentional behavior, due to the issues in letting events occur instantly.
 
 ## Function - Grid()
 
