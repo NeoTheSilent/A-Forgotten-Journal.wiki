@@ -20,9 +20,20 @@ S represents the String that is being input into the program each time it's call
 
 ### SetL(ength) and L(ength)
 
-Pico8 is 128px x 128px, and each letter is effectively 4 pixels across with the space at the end in mind. Thus, we have a method to tell the program when we should be adding a breakline. In theory, after 31 characters, or 124 pixels, we should be at the absolute limit of what can appear on screen, especially as we're adjusting the display for our print to be over to the right a few extra pixels. With that said, these two variables act as our effective upper limit for a sentence. The default for these sentences is 31, to represent this limitation, and that after 31 characters we should always attempt to end the line.
+Pico8 is 128px x 128px, and each letter is effectively 4 pixels across with the space at the end in mind. Thus, we have a method to tell the program when we should be adding a breakline. In theory, after 31 characters, or 124 pixels, we should be at the absolute limit of what can appear on screen, especially as we're adjusting the display for our print to be over to the right a few extra pixels. With that said, these two variables act as our effective upper limit for a sentence. The default for these sentences is 31, to represent this limitation, and that after 31 characters we should always attempt to end the line, though due to certain needs we've made it possible to adjust, as it can be seen below: 
 
-We have a purpose for having this in two variables. Due to our second need, we may not always have our sentences in multiples of 31 characters. Instead, it's much more likely that it'll be less than 31. As such, SetL represents our default limit, what we should always consider as the upper limit of a sentence, while L is created to give us a running total of how far we are in the sentence so we can accurately display the next line. This will be explained properly in the program section.
+```
+estr="                               "
+if d then
+ setl=d
+ estr=sub(estr,1,d)
+else
+ setl=31
+end
+l=setl
+```
+
+We have a purpose for having this in these variables. Due to our second need, we may not always have our sentences in multiples of 31 (or requested amount of) characters. Instead, it's much more likely that it'll be less than 31. As such, SetL represents our default limit, what we should always consider as the upper limit of a sentence, while L is created to give us a running total of how far we are in the sentence so we can accurately display the next line. This will be explained properly in the program section. In the event that we're not using 31 characters, then we also adjust our empty string to be the proper size.
 
 ***
 
@@ -114,7 +125,7 @@ Now that we've handled our exceptions first, let's discuss the normal use case f
 
 ```
 if sub(s,l-1,l-1)!=" " then
- for j=1,ceil(setl/3) do
+ for j=1,ceil(setl/2) do
   if sub(s,l-j,l-j)==" " then
    s=sub(s,1,l-j-1)..sub(estr,#estr-j+2)..sub(s,l-j)
    break
@@ -123,7 +134,7 @@ if sub(s,l-1,l-1)!=" " then
 end
 ```
 
-Effectively: Our first priority is to see if the "end of the line", character 30, is empty. If it is, awesome we can skip the rest of this code as it's irrelevant. If it isn't, then we want to see exactly how much we should adjust the line so we can avoid cutting off a word mid sentence. Using J again, we check to see how much we need to adjust it. Our upper limit with ciel(setl/3) exists to simply ensure that we aren't doing anything improper, and that we're not trying to cut off a word and breakline over a non-issue.
+Effectively: Our first priority is to see if the "end of the line", character 30, is empty. If it is, awesome we can skip the rest of this code as it's irrelevant. If it isn't, then we want to see exactly how much we should adjust the line so we can avoid cutting off a word mid sentence. Using J again, we check to see how much we need to adjust it. Our upper limit with ciel(setl/2) exists to simply ensure that we aren't doing anything improper, and that we're not trying to cut off a word and breakline over a non-issue.
 
 Similar to before, once we locate the issue point, we use sub to concatenate our string, to split it into "before linebreak", the whitespace we're inserting to get to 31, and finally what comes after. We also utilize break to ensure we don't keep checking for more empty spaces, as it'd just cause more headaches.
 
