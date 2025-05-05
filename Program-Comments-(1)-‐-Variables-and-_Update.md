@@ -12,7 +12,7 @@ These are what I would consider to be essential to the program, and I will try t
 
 Notably: Due to how the program is created, any room can be chosen as a starting room and the player is able to move through them without issue even if they should chronologically reach another room first. In that event, it would simply play the "first room entry" dialogue before giving the player control, thus in the event that the player ends up out of order, they're able to continue and make progress. The main use case for this is to simplify testing certain rooms without needing to go through other rooms first.
 
-## INV(ENTORY)
+## INV(ENTORY)/INV(ENTORY)N(UMBER)
 
 "Is the player checking their inventory?" A recent addition, as of 1.17, but being able to check your inventory at any neutral state is important, so the player can understand what they do and don't have. This also lets them know if what they picked up is important, and more importantly enables access to save menus for the player.
 
@@ -41,12 +41,14 @@ pal({1,2,3,128,5,129,130,131,133,11,12,138,139,140,141,0},1)
 
 "How do we track progress between rooms?" Simply: Using small variables, we can check if a player has done something, and similarly only allow them to do a certain action if they have this variable checked, acting as a pseudo item. I will list items, followed by the noted place and intention
 
-* Key1  - Location: Room 2 - Use: Access Room 5
-* Key2  - Location: Room 4 - Use: Access Room 6
-* Jrnl[1] - Location: Room 5 - Use: Marks that the player read the first Journal entry.
-* Meds - Location: Room 5 - Use: Marks that the player has picked up medicine for endings.
-* Shears - Location: Room 6 - Use: Allows the player to cut plants various rooms. Entry to Room 6.
-* Scan - Location: Room 6 - Use: Marks that the player tried to scan but failed.
+* Keycard 1 "Green"  - Location: Room 2 - Use: Access Room 5
+* Keycard 2 "Six"  - Location: Room 4 - Use: Access Room 6
+* Medicine - Location: Room 5 - Use: Marks that the player has picked up medicine for good endings.
+* Shears - Location: Room 6 - Use: Allows the player to cut plants in various rooms. Entry to Room 6.
+
+## J(ou)rn(a)l/T(ried)d(oor)
+
+Small arrays to help us keep track of important information.
 
 ## Room Information
 
@@ -68,7 +70,7 @@ pal({1,2,3,128,5,129,130,131,133,11,12,138,139,140,141,0},1)
 
 * BTime - "What should the animation interval be?" This variable allows us to set it more easily. In this case: We can have it so the animation is roughly once a second. There are two numbers associated with this. Namely: We set the initial wait before it starts blinking in the program at init, and when we refresh it in _update. We set the _init to be 0 frames, as it helps make the Title Screen smoother and avoid issues of the first blink looking too fast. The second number, fifteen frames, is in our update and we can update it as we see fit. While I would love to have this as a number I could change at a moment's notice and update the animation speed, I don't have the variable or character space to afford this at this time.
 
-* BMap, BSel, BUp, BDn - The four sets of sprites we wish to animate, a map icon, a selection icon, and two scroll icons. I found them important enough to animate as it's critical for the player to understand and see each of these four elements in the program. The player _must_ be able to identify where they are, and a blinking indication is an excellent way to show this. The player _must_ know what option they're currently selecting, and a blinking selector lets them understand what they're hovering over. Finally, each of the two directional blinks are important to let the player know that the option selection can scroll, blinking if the player is can move up or down respectively. With this, it gives the program more life.
+* BMap, BSel, BUp, BDnm BIn(ventory) - The five sets of sprites we wish to animate, a map icon, a selection icon, and two scroll icons and an inventory icon. I found them important enough to animate as it's critical for the player to understand and see each of these four elements in the program. The player _must_ be able to identify where they are, and a blinking indication is an excellent way to show this. The player _must_ know what option they're currently selecting, and a blinking selector lets them understand what they're hovering over. Finally, each of the two directional blinks are important to let the player know that the option selection can scroll, blinking if the player is can move up or down respectively. With this, it gives the program more life.
 
 ## Dialogue Variables
 
@@ -127,7 +129,7 @@ if scrl<#sdial(cdial) then
   delay=10
   scrl=#sdial(cdial)
  end
-elseif scrl==#sdial(cdial) and btnp(5) then
+elseif scrl==#sdial(cdial) and btnp(5) and not tcheck then
  inv=not inv
 elseif scrl>#sdial(cdial) then
  scrl=0
@@ -147,6 +149,6 @@ end
 
 We update three variables in _update every frame. The first is scroll, as we want to advance the text that's displayed. Updating the speed here will also allow us to change how fast/slow the dialogue is. 0.5 is preferred, as it gives a nice speed without causing issues in the program later on. In the future, a potential option for text speed may be added if I have an excess in characters after writing everything. We also run a catch for if the scroll ever exceeds what it should be. In this case, it simply resets the scroll to zero.
 
-We also run our check to see if the player is allowed to check their inventory. So long as we're in a neutral state (i.e: If all text is displayed and the player can continue or make a choice), the player is allowed to look at their inventory by pressing the fifth button, default being X. This will also allow the player to check their save password once we have it implemented.
+We also run our check to see if the player is allowed to check their inventory. So long as we're in a neutral state (i.e: If all text is displayed and the player can continue or make a choice), the player is allowed to look at their inventory by pressing the fifth button assuming they're not in the title screen, default being X. This will also allow the player to check their save password once we have it implemented.
 
 We also want to update our blinking variable, sbs, every 15 frames. As such, we update it here. Due to the fact that all variables use sbs, this means everything is synched up automatically, and we don't need to worry about it getting out of synch.
