@@ -7,19 +7,28 @@ The UI Page functions to two sets of functions. Functions in relationship to how
 Despite being named UI and this being the UI, it's not the largest part of this program. Instead, this and it's child function RF() are for the general look and nothing else of this program.
 
 ```
-rf(0,0,128,2)
-rf(0,0,2,128)
-rf(0,86,128,89)
-rf(95,86,97,128)
-rf(0,124,128,128)
-rf(125,0,128,128)
+function ui()
+ rf(0,0,128,2)
+ rf(0,0,2,128)
+ rf(0,86,128,89)
+ rf(0,124,128,128)
+ rf(125,0,128,128)
 
-rect(2,2,125,86,clr[1])
-rect(98,89,125,124,clr[1])
-rect(2,89,95,124,clr[1])
+ if inv then
+  rect(2,89,125,124,clr[1])
+  line(6,75,120,75,clr[1])
+  line(6,13,120,13,clr[1])
+  rect(5,112,122,92,clr[1])
+ else
+  rf(95,86,97,128)
+  rect(98,89,125,124,clr[1])
+  rect(2,89,95,124,clr[1])
+ end
+ rect(2,2,125,86,clr[1])
+end
 ```
 
-During testing, I had learned that instead of using rectfill(1,2,3,4,clr[x]), it was more efficient in characters to make a child function, rf() that only exists as rectfill, as it saves me roughly 25 characters, yet unfortunately it's not cost efficient to do the same for rect() as I would lose characters. Rectfill is just too long of a variable name.
+During testing, I had learned that instead of using rectfill(1,2,3,4,clr[x]), it was more efficient in characters to make a child function, rf() that only exists as rectfill, as it saves me roughly 25 characters, yet unfortunately it's not cost efficient to do the same for rect() as I would lose characters. Rectfill is just too long of a variable name. We also have to conditionally render these UI elements depending on what part of the game we're looking at, hence "if inv"
 
 ```
 function rf(v,w,x,y)
@@ -33,21 +42,60 @@ The function in question for reference. We only have it as it saves characters, 
 
 ```
 function pckt()
- print("inventory",46,6,clr[2])
- print("journal pages: ",6,78,clr[2])
- line(6,75,120,75,clr[1])
- line(6,13,120,13,clr[1])
- for i=1,#bp do
-  rect(6+flr(i/7)*58,5+i*10-flr(i/7)*60,62+flr(i/7)*58,13+i*10-flr(i/7)*60,clr[1])
-  if bp[i][2]>0 then
-   print(bp[i][1],8+flr(i/7)*60,7+i*10-flr(i/7)*60,clr[2])
+--
+print("inventory",46,6,clr[2])
+print("journal pages: ",6,78,clr[2])
+--
+for i=1,#bp do
+ j=flr(i/7)*60
+ k=i*10
+ rect(12+j,5+k-j,60+j,13+k-j,clr[2])
+ if bp[i][2]>0 then
+  print(bp[i][1],14+j,7+k-j,clr[2])
+  if i==invn then
+   print(sub(sdial(bp[i][3],30),1,scrl),8,94,clr[2])
   end
  end
 end
+--
+ invn=opt(invn,1,12,2)
+ l=flr(invn/7)*60
+ blink(bin,1,1,4+l,5+invn*10-l)
+--
+ print("save code: ",8,116,clr[2])
+end
 ```
 
-This function represents our entire inventory, and allows us to display exactly what the player currently has. We use a variety of math checks to ensure that everything displays correctly without us needing to worry about having to hard code in the placements, allowing us to add and remove inventory items at a moment's notice. Of course, due to the fact that items are only picked up *after* an event is complete, inventory will not properly display the moment an item is picked up, and only will do so after the event has triggered. This is intentional behavior, due to the issues in letting events occur instantly.
+This function represents our entire inventory, and allows us to display exactly what the player currently has. We use a variety of math checks to ensure that everything displays correctly without us needing to worry about having to hard code in the placements, allowing us to add and remove inventory items at a moment's notice. Of course, due to the fact that items are only picked up *after* an event is complete, inventory will not properly display the moment an item is picked up, and only will do so after the event has triggered. This is intentional behavior, due to the issues in letting events occur instantly. We create j and k as temporary variables as it does save character space over the course of the program, and improve readability somewhat.
 
+We use InvN to understand what part of the inventory we're looking at, to understand what we should be displaying.
+
+## Function Opt()
+
+```
+function opt(c,n1,n2,i)
+ if btnp(i) and c>n1 then
+  c-=1
+  sfx(1)
+ elseif btnp(i+1) and c<n2 then
+  c+=1
+  sfx(1)
+ end
+ if inv then
+  if btnp(0) and c>n2/2 then
+   c-=n2/2
+   sfx(1)
+  elseif btn(1) and c<=n2/2 then
+   c+=n2/2
+   sfx(1)
+  end
+ end
+ return c
+end
+```
+
+We have two times that we want the player to be able to move around the menus, using the left and right buttons. The first is in our options page in the title screen, and the other is in the inventory. We use this function for both, using a series of checks to ensure that everything is properly used and that buttons can simply be remapped as the option changes, and to properly set our bounds for what the player is allowed to do.
+ 
 ## Function - Grid()
 
 Grid represents the minimap that the player can see in the bottom-right corner of the screen. Due to the fact that we wish to hide it before the player starts/continues the game, we don't place it within UI() as that check would cost excessive characters that we would rather not spend.
