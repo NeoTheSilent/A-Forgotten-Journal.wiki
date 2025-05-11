@@ -8,31 +8,31 @@ Despite being named UI and this being the UI, it's not the largest part of this 
 
 ```
 function ui()
- rf(0,0,128,2)
- rf(0,0,2,128)
- rf(0,86,128,89)
- rf(0,124,128,128)
- rf(125,0,128,128)
+rf(0,0,128,2)
+rf(0,0,2,128)
+rf(0,86,128,89)
+rf(0,124,128,128)
+rf(125,0,128,128)
 
- if inv then
-  rect(2,89,125,124,clr[1])
-  line(6,75,120,75,clr[1])
-  line(6,13,120,13,clr[1])
-  rect(5,112,122,92,clr[1])
- else
-  rf(95,86,97,128)
-  rect(98,89,125,124,clr[1])
-  rect(2,89,95,124,clr[1])
- end
- rect(2,2,125,86,clr[1])
+if inv then
+rect(2,89,125,124,clr[1])
+line(6,15+ceil(#bp/2)*10,120,15+ceil(#bp/2)*10,clr[1])
+line(6,13,120,13,clr[1])
+rect(5,112,122,92,clr[1])
+else
+rf(95,86,97,128)
+rect(98,89,125,124,clr[1])
+rect(2,89,95,124,clr[1])
+end
+rect(2,2,125,86,clr[1])
 end
 ```
 
-During testing, I had learned that instead of using rectfill(1,2,3,4,clr[x]), it was more efficient in characters to make a child function, rf() that only exists as rectfill, as it saves me roughly 25 characters, yet unfortunately it's not cost efficient to do the same for rect() as I would lose characters. Rectfill is just too long of a variable name. We also have to conditionally render these UI elements depending on what part of the game we're looking at, hence "if inv"
+During testing, I had learned that instead of using rectfill(1,2,3,4,clr[x]), it was more efficient in characters to make a child function, rf() that only exists as rectfill, as it saves me roughly 25 characters, yet unfortunately it's not cost efficient to do the same for rect() as I would lose characters. Rectfill is just too long of a variable name. We also have to conditionally render these UI elements depending on what part of the game we're looking at, hence "if inv" Notably: As of 1.19, we're testing the concept of dynamic inventory space, and thus using our b(ack)p(ack)'s limit as a way to calculate where we should put certain variables.
 
 ```
 function rf(v,w,x,y)
- rectfill(v,w,x,y,clr[3])
+rectfill(v,w,x,y,clr[3])
 end
 ```
 
@@ -44,23 +44,32 @@ The function in question for reference. We only have it as it saves characters, 
 function pckt()
 --
 print("inventory",46,6,clr[2])
-print("journal pages: ",6,78,clr[2])
+print("journal pages: ",6,18+ceil(#bp/2)*10,clr[2])
 --
+y=ceil((#bp/2)*10)
+z=(1+(#bp/2))
 for i=1,#bp do
- j=flr(i/7)*60
+ j=flr(i/z)
  k=i*10
- rect(12+j,5+k-j,60+j,13+k-j,clr[2])
+ if i>z and #bp%2==1 then
+  k-=5
+ end
+ rect(12+j*60,5+k-j*y,60+j*60,13+k-j*y,clr[2])
  if bp[i][2]>0 then
-  print(bp[i][1],14+j,7+k-j,clr[2])
+  print(bp[i][1],14+j*60,7+k-j*y,clr[2])
   if i==invn then
    print(sub(sdial(bp[i][3],30),1,scrl),8,94,clr[2])
   end
  end
 end
 --
- invn=opt(invn,1,12,2)
- l=flr(invn/7)*60
- blink(bin,1,1,4+l,5+invn*10-l)
+invn=opt(invn,1,#bp,2)
+l=flr(invn/z)
+m=invn*10
+if invn>z and #bp%2==1 then
+ m-=5
+end
+blink(bin,1,1,4+l*60,5+m-l*y)
 --
  print("save code: ",8,116,clr[2])
 end
@@ -68,7 +77,7 @@ end
 
 This function represents our entire inventory, and allows us to display exactly what the player currently has. We use a variety of math checks to ensure that everything displays correctly without us needing to worry about having to hard code in the placements, allowing us to add and remove inventory items at a moment's notice. Of course, due to the fact that items are only picked up *after* an event is complete, inventory will not properly display the moment an item is picked up, and only will do so after the event has triggered. This is intentional behavior, due to the issues in letting events occur instantly. We create j and k as temporary variables as it does save character space over the course of the program, and improve readability somewhat.
 
-We use InvN to understand what part of the inventory we're looking at, to understand what we should be displaying.
+We use InvN to understand what part of the inventory we're looking at, to understand what we should be displaying, and we use a set of premade variables to help us with simplifying the calculations, such as z being aimed to understand "What is 1 above our halfway point", or y as a proper "when should the inventory boxes move over to the next column", and similarly L/J being "Are we over the halfway point or not" via Z. Notably: We also have checks that I was hoping to optimize, but ultimately saw it was inefficient to be a function, for understanding what to do if there was an odd number of inventory slots. Thus, with this more complicated and bulky inventory function, we hit all the possible states our inventory can be in, and we never have to worry about having to rework the code if we need a different amount of inventory slots.
 
 ## Function Opt()
 
